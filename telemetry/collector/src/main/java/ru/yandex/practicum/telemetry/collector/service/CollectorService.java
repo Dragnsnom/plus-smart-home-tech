@@ -38,6 +38,8 @@ import ru.yandex.practicum.telemetry.collector.model.sensor.SensorEvent;
 import ru.yandex.practicum.telemetry.collector.model.sensor.SwitchSensorEvent;
 import ru.yandex.practicum.telemetry.collector.model.sensor.TemperatureSensorEvent;
 
+import java.time.Instant;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -59,7 +61,7 @@ public class CollectorService {
                 .setPayload(toAvroPayload(event))
                 .build();
 
-        send(sensorsTopic, event.getHubId(), avroEvent);
+        send(sensorsTopic, event.getTimestamp(), event.getHubId(), avroEvent);
     }
 
     public void collectHubEvent(HubEvent event) {
@@ -69,12 +71,12 @@ public class CollectorService {
                 .setPayload(toAvroPayload(event))
                 .build();
 
-        send(hubsTopic, event.getHubId(), avroEvent);
+        send(hubsTopic, event.getTimestamp(), event.getHubId(), avroEvent);
     }
 
-    private void send(String topic, String key, SpecificRecordBase event) {
+    private void send(String topic, Instant timestamp, String key, SpecificRecordBase event) {
         log.info("Отправка события {} в топик {}", event, topic);
-        producer.send(new ProducerRecord<>(topic, null, key, event));
+        producer.send(new ProducerRecord<>(topic, null, timestamp.toEpochMilli(), key, event));
         producer.flush();
     }
 
