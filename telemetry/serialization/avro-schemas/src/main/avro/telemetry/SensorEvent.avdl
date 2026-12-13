@@ -42,4 +42,16 @@ protocol SensorEventProtocol {
 			TemperatureSensorAvro
 		} payload;
 	}
+
+	record SensorsSnapshotAvro {
+		string hub_id;
+		timestamp_ms timestamp;
+		map<union {
+			ClimateSensorAvro,
+			LightSensorAvro,
+			MotionSensorAvro,
+			SwitchSensorAvro,
+			TemperatureSensorAvro
+		}> sensors_state;
+	}
 }
