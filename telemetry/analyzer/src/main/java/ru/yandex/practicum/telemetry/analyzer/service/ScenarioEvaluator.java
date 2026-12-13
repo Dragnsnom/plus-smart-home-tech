@@ -4,6 +4,7 @@ import org.springframework.stereotype.Component;
 import ru.yandex.practicum.kafka.telemetry.event.ClimateSensorAvro;
 import ru.yandex.practicum.kafka.telemetry.event.LightSensorAvro;
 import ru.yandex.practicum.kafka.telemetry.event.MotionSensorAvro;
+import ru.yandex.practicum.kafka.telemetry.event.SensorStateAvro;
 import ru.yandex.practicum.kafka.telemetry.event.SensorsSnapshotAvro;
 import ru.yandex.practicum.kafka.telemetry.event.SwitchSensorAvro;
 import ru.yandex.practicum.kafka.telemetry.event.TemperatureSensorAvro;
@@ -16,14 +17,15 @@ import java.util.Map;
 @Component
 public class ScenarioEvaluator {
     public boolean matches(Scenario scenario, SensorsSnapshotAvro snapshot) {
-        Map<String, Object> sensorStates = snapshot.getSensorsState();
+        Map<String, SensorStateAvro> sensorStates = snapshot.getSensorsState();
         return !scenario.getConditions().isEmpty()
                 && scenario.getConditions().entrySet().stream()
                 .allMatch(entry -> matches(entry.getKey(), entry.getValue(), sensorStates));
     }
 
-    private boolean matches(Sensor sensor, Condition condition, Map<String, Object> sensorStates) {
-        Integer actualValue = readValue(condition.getType().name(), sensorStates.get(sensor.getId()));
+    private boolean matches(Sensor sensor, Condition condition, Map<String, SensorStateAvro> sensorStates) {
+        SensorStateAvro state = sensorStates.get(sensor.getId());
+        Integer actualValue = state == null ? null : readValue(condition.getType().name(), state.getData());
         Integer expectedValue = condition.getValue();
         if (actualValue == null || expectedValue == null) {
             return false;
