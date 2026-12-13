@@ -2,6 +2,7 @@ package ru.yandex.practicum.telemetry.analyzer.service;
 
 import org.junit.jupiter.api.Test;
 import ru.yandex.practicum.kafka.telemetry.event.ClimateSensorAvro;
+import ru.yandex.practicum.kafka.telemetry.event.SensorStateAvro;
 import ru.yandex.practicum.kafka.telemetry.event.SensorsSnapshotAvro;
 import ru.yandex.practicum.kafka.telemetry.event.SwitchSensorAvro;
 import ru.yandex.practicum.telemetry.analyzer.entity.Condition;
@@ -39,7 +40,7 @@ class ScenarioEvaluatorTest {
         SensorsSnapshotAvro snapshot = SensorsSnapshotAvro.newBuilder()
                 .setHubId("hub-1")
                 .setTimestamp(Instant.now())
-                .setSensorsState(Map.of("switch-1", new SwitchSensorAvro(true)))
+                .setSensorsState(Map.of("switch-1", state(new SwitchSensorAvro(true))))
                 .build();
 
         assertThat(evaluator.matches(scenario, snapshot)).isTrue();
@@ -56,13 +57,17 @@ class ScenarioEvaluatorTest {
     }
 
     private SensorsSnapshotAvro climateSnapshot(int temperature, int humidity) {
-        Map<String, Object> states = new HashMap<>();
-        states.put("climate-1", new ClimateSensorAvro(temperature, humidity, 400));
-        states.put("climate-2", new ClimateSensorAvro(temperature, humidity, 400));
+        Map<String, SensorStateAvro> states = new HashMap<>();
+        states.put("climate-1", state(new ClimateSensorAvro(temperature, humidity, 400)));
+        states.put("climate-2", state(new ClimateSensorAvro(temperature, humidity, 400)));
         return SensorsSnapshotAvro.newBuilder()
                 .setHubId("hub-1")
                 .setTimestamp(Instant.now())
                 .setSensorsState(states)
                 .build();
+    }
+
+    private SensorStateAvro state(Object data) {
+        return new SensorStateAvro(Instant.now(), data);
     }
 }
