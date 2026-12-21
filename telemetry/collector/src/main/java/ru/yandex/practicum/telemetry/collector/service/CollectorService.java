@@ -54,24 +54,28 @@ public class CollectorService {
     private String hubsTopic;
 
     public void collectSensorEvent(SensorEvent event) {
-        SensorEventAvro avroEvent = SensorEventAvro.newBuilder()
+        collectSensorEvent(SensorEventAvro.newBuilder()
                 .setId(event.getId())
                 .setHubId(event.getHubId())
                 .setTimestamp(event.getTimestamp())
                 .setPayload(toAvroPayload(event))
-                .build();
+                .build());
+    }
 
-        send(sensorsTopic, event.getTimestamp(), event.getHubId(), avroEvent);
+    public void collectSensorEvent(SensorEventAvro event) {
+        send(sensorsTopic, event.getTimestamp(), event.getHubId(), event);
     }
 
     public void collectHubEvent(HubEvent event) {
-        HubEventAvro avroEvent = HubEventAvro.newBuilder()
+        collectHubEvent(HubEventAvro.newBuilder()
                 .setHubId(event.getHubId())
                 .setTimestamp(event.getTimestamp())
                 .setPayload(toAvroPayload(event))
-                .build();
+                .build());
+    }
 
-        send(hubsTopic, event.getTimestamp(), event.getHubId(), avroEvent);
+    public void collectHubEvent(HubEventAvro event) {
+        send(hubsTopic, event.getTimestamp(), event.getHubId(), event);
     }
 
     private void send(String topic, Instant timestamp, String key, SpecificRecordBase event) {
@@ -114,9 +118,6 @@ public class CollectorService {
             case TEMPERATURE_SENSOR_EVENT -> {
                 TemperatureSensorEvent e = (TemperatureSensorEvent) event;
                 yield TemperatureSensorAvro.newBuilder()
-                        .setId(e.getId())
-                        .setHubId(e.getHubId())
-                        .setTimestamp(e.getTimestamp())
                         .setTemperatureC(e.getTemperatureC())
                         .setTemperatureF(e.getTemperatureF())
                         .build();
